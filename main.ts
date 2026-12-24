@@ -43,9 +43,11 @@ const LINE =
 function check(line: string): void {
   // The gate takes UTF-8 text of 1 to 160 characters, one line, not only
   // white space. Refuse to write anything outside that rather than ship
-  // an invalid entry by accident.
-  if (line.length < 1 || line.length > 160) {
-    throw new Error(`line is ${line.length} characters, gate allows 1-160`);
+  // an invalid entry by accident. Count code points, not UTF-16 units,
+  // so the count matches the gate even for characters outside the BMP.
+  const chars = [...line].length;
+  if (chars < 1 || chars > 160) {
+    throw new Error(`line is ${chars} characters, gate allows 1-160`);
   }
   if (line.includes("\n") || line.trim().length === 0) {
     throw new Error("line must be a single non-empty line");
